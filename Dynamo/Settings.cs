@@ -12,13 +12,16 @@ namespace Dynamo
 
         public string SelectedProfile { get; set; }
 
+        public bool AutoUpdateGameProfile { get; set; }
+
         public static Settings DefaultSettings()
         {
             return new Settings()
             {
                 DeadlockDirectory = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock",
                 UserDataDirectory = "C:\\Program Files (x86)\\Steam\\userdata\\<YOUR ACCOUNT ID>",
-                SelectedProfile = ""
+                SelectedProfile = "",
+                AutoUpdateGameProfile = true
             };
         }
     }

@@ -17,6 +17,7 @@ namespace Dynamo
         private Settings Settings;
 
         private TextMessageBox m_CurrentTextMessageBox;
+        private bool m_AutoUpdateRunning = false;
 
         private ObservableCollection<string> m_Profiles = new ObservableCollection<string>();
 
@@ -91,7 +92,6 @@ namespace Dynamo
 
                 CopyDirectory($"{Settings.UserDataDirectory}\\1422450\\remote", $"{m_ProfilesFolder}\\{profileName}\\remote");
                 CopyDirectory($"{Settings.UserDataDirectory}\\1422450\\local", $"{m_ProfilesFolder}\\{profileName}\\local");
-
             }
         }
 
@@ -252,26 +252,58 @@ namespace Dynamo
 
             Process.Start(processInfo);
 
-            GameCloseListener();
+            if (AutoUpdateChck.IsChecked.Value)
+            {
+                AutoUpdateStatusLbl.Content = "Waiting to find Deadlock...";
+
+                GameCloseListener();
+            }
         }
 
         private async void GameCloseListener()
         {
-            await Task.Delay(new TimeSpan(0, 0, 30));
+            m_AutoUpdateRunning = true;
 
-            Process deadlockProcess = Process.GetProcessesByName("deadlock").FirstOrDefault();
+            await Task.Delay(new TimeSpan(0, 0, 5));
+
+            Process? deadlockProcess = Process.GetProcessesByName("deadlock").FirstOrDefault();
             if (deadlockProcess != null)
             {
+                Dispatcher.Invoke(() =>
+                {
+                    AutoUpdateStatusLbl.Content = "Found Deadlock, closing the game now will automatically update the selected profile";
+                });
                 deadlockProcess.EnableRaisingEvents = true;
                 deadlockProcess.Exited += DeadlockClosed;
+            }
+            else
+            {
+                await Dispatcher.Invoke(async () =>
+                {
+                    AutoUpdateStatusLbl.Content = "Could not find Deadlock";
+                    await Task.Delay(new TimeSpan(0, 0, 2));
+                    AutoUpdateStatusLbl.Content = "Waiting to start game...";
+                });
             }
         }
 
         private void DeadlockClosed(object? sender, EventArgs e)
         {
-            Dispatcher.Invoke(() =>
+            Dispatcher.Invoke(async () =>
             {
-                CopyConfigFiles((string)ProfileComboBox.SelectedItem);
+                if (AutoUpdateChck.IsChecked.Value)
+                {
+                    AutoUpdateStatusLbl.Content = "Automatically updated selected profile";
+                    await Task.Delay(new TimeSpan(0, 0, 2));
+                    CopyConfigFiles((string)ProfileComboBox.SelectedItem);
+                    AutoUpdateStatusLbl.Content = "Waiting to start game...";
+                }
+                else
+                {
+                    AutoUpdateStatusLbl.Content = "Auto Update Game Profile unchecked, not updating profile";
+                    await Task.Delay(new TimeSpan(0, 0, 2));
+                    AutoUpdateStatusLbl.Content = "Auto Update Profile not selected";
+                }
             });
             
         }
@@ -291,6 +323,22 @@ namespace Dynamo
             Settings.DeadlockDirectory = DeadlockDirectoryTxt?.Text;
             Settings.UserDataDirectory = UserDataDirectoryTxt?.Text;
             Settings.SelectedProfile = (string)ProfileComboBox?.SelectedItem;
+            Settings.AutoUpdateGameProfile = AutoUpdateChck.IsChecked.Value;
+        }
+
+        private void AutoUpdateChck_Checked(object sender, RoutedEventArgs e)
+        {
+            if (AutoUpdateChck.IsChecked.Value)
+            {
+                AutoUpdateStatusLbl.Content = "Waiting to start game...";
+            }
+            else
+            {
+                if (!m_AutoUpdateRunning)
+                {
+                    AutoUpdateStatusLbl.Content = "Auto Update Profile not selected";
+                }
+            }
         }
     }
 }
