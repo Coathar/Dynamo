@@ -4,4 +4,4 @@ All you have to specify is your Deadlock game location, and your userdata folder
 
 Clicking Start game will automatically apply the backed up settings.
 
-Your settings can be backed up using the Update profile button, or if you have the game open for more than 30 seconds via the Start game button, they will be automatically backed up upon closing. 
+Your settings can be backed up using the Update profile button, or if you have the game open for more than 5 seconds via the Start game button, they will be automatically backed up upon closing. 
