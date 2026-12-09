@@ -271,8 +271,16 @@ namespace Dynamo
             {
                 Dispatcher.Invoke(() =>
                 {
-                    AutoUpdateStatusLbl.Content = "Found Deadlock, closing the game now will automatically update the selected profile";
+                    if (AutoUpdateChck.IsChecked.Value)
+                    {
+                        AutoUpdateStatusLbl.Content = "Found Deadlock, closing the game now will automatically update the selected profile";
+                    }
+                    else
+                    {
+                        AutoUpdateStatusLbl.Content = "Auto Update Profile not selected";
+                    }
                 });
+
                 deadlockProcess.EnableRaisingEvents = true;
                 deadlockProcess.Exited += DeadlockClosed;
             }
@@ -280,9 +288,18 @@ namespace Dynamo
             {
                 await Dispatcher.Invoke(async () =>
                 {
+                    m_AutoUpdateRunning = false;
                     AutoUpdateStatusLbl.Content = "Could not find Deadlock";
                     await Task.Delay(new TimeSpan(0, 0, 2));
-                    AutoUpdateStatusLbl.Content = "Waiting to start game...";
+
+                    if (AutoUpdateChck.IsChecked.Value)
+                    {
+                        AutoUpdateStatusLbl.Content = "Waiting to start game...";
+                    }
+                    else
+                    {
+                        AutoUpdateStatusLbl.Content = "Auto Update Profile not selected";
+                    }
                 });
             }
         }
@@ -304,6 +321,8 @@ namespace Dynamo
                     await Task.Delay(new TimeSpan(0, 0, 2));
                     AutoUpdateStatusLbl.Content = "Auto Update Profile not selected";
                 }
+
+                m_AutoUpdateRunning = false;
             });
             
         }
